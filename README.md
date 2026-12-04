@@ -109,6 +109,25 @@ On peut également limiter le nombre de threads utilisés par Eigen via OpenMP :
 OMP_NUM_THREADS=4 ./build/low_level
 ```
 
+### 3. Mode hybride simultané (`minion.py` + `low_level`)
+
+Les files `task_queue` et `result_queue` étant accessibles simultanément par plusieurs clients, il est possible de lancer les deux workers en parallèle (5 terminaux) afin qu'ils se répartissent dynamiquement les tâches :
+```bash
+# Terminal 1 : serveur de files
+uv run python manager.py
+
+# Terminal 2 : passerelle HTTP <-> files Python
+uv run python proxy.py
+
+# Terminal 3 : worker Python
+uv run python minion.py
+
+# Terminal 4 : worker C++
+./build/low_level
+
+# Terminal 5 : envoi des tâches
+uv run python boss.py
+```
 ---
 
 ## Étude des performances (TP4)
